@@ -1,6 +1,9 @@
 package dao;
 
+import Entity.Document;
 import Entity.Dvd;
+import Interface.DocumentDao;
+import Interface.Empruntable;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -9,12 +12,14 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
-public class DvdRepository {
+public class DvdRepository implements DocumentDao <Dvd>{
 
-    public void ajouter(Dvd d) throws SQLException {
+    @Override
+    public Document save(Dvd d) {
         String sql = "INSERT INTO dvd (code, titre, annee, emprunte, realisateur, duree) " +
-                "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (code) DO NOTHING";
+                "VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, d.getCode());
@@ -24,10 +29,18 @@ public class DvdRepository {
             ps.setString(5, d.getRealisateur());
             ps.setInt(6, d.getDuree());
             ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
+        return null;
     }
+    @Override
+    public Optional<Dvd> findById(String code) {
+        return Optional.empty();
+    }
+    @Override
+    public List<Dvd> findAll() {
 
-    public List<Dvd> lister() throws SQLException {
         List<Dvd> dvds = new ArrayList<>();
         String sql = "SELECT * FROM dvd";
         try (Connection con = DBConnection.getConnection();
@@ -45,16 +58,23 @@ public class DvdRepository {
                 }
                 dvds.add(d);
             }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
+
         return dvds;
     }
 
-    public void supprimer(String code) throws SQLException {
+    @Override
+    public boolean delete(String code) {
         String sql = "DELETE FROM dvd WHERE code = ?";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, code);
             ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 }
