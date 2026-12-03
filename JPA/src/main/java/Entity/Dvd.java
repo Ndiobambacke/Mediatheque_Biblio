@@ -10,6 +10,7 @@ public class Dvd extends Document {
     @Column(name = "realisateur")
     private String realisateur;
 
+
     @Column(name = "duree")
     private int duree;
 
@@ -26,18 +27,23 @@ public class Dvd extends Document {
         return realisateur;
     }
     public void setRealisateur(String realisateur) {
-        this.realisateur = realisateur; }
+        this.realisateur = realisateur;
+    }
     public int getDuree() {
+
         return duree;
     }
     public void setDuree(int duree) {
+
         this.duree = duree;
     }
     @Override
     public int calculerPrix() {
+
         return duree > 120 ? 600 : 500;
     }
     public int calculerPrix(int nbJours) {
+
         return calculerPrix() * nbJours;
     }
     @Override
